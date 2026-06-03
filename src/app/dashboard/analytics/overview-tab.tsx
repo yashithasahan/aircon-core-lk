@@ -7,7 +7,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGri
 export function OverviewTab({ summary }: { summary: AnalyticsSummary }) {
     // Format currency
     const formatCurrency = (value: number) =>
-        new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value)
+        new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(value)
 
     const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 

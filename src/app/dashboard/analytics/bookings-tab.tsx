@@ -187,19 +187,19 @@ export function BookingsTab({ summary, tickets, ticketCount, page, limit, agents
                         <div>
                             <span className="text-muted-foreground block text-xs uppercase tracking-wider">Total Cost</span>
                             <span className="font-bold text-lg text-slate-700 dark:text-slate-300">
-                                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(summary.totalCost)}
+                                {new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(summary.totalCost)}
                             </span>
                         </div>
                         <div>
                             <span className="text-muted-foreground block text-xs uppercase tracking-wider">Total Revenue</span>
                             <span className="font-bold text-lg text-blue-600 dark:text-blue-400">
-                                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(summary.totalRevenue)}
+                                {new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(summary.totalRevenue)}
                             </span>
                         </div>
                         <div>
                             <span className="text-muted-foreground block text-xs uppercase tracking-wider">Total Profit</span>
                             <span className="font-bold text-lg text-green-600 dark:text-green-400">
-                                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(summary.totalProfit)}
+                                {new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(summary.totalProfit)}
                             </span>
                         </div>
                     </div>

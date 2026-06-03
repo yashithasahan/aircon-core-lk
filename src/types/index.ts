@@ -45,7 +45,7 @@ export interface Booking {
     advance_payment?: number;
     platform?: string;
     payment_method?: string; // e.g. 'Easy Pay', 'Credit Card'
-    currency?: 'EUR' | 'LKR';
+    currency?: 'LKR' | 'EUR';
     status_date?: string;
 
     // Refund fields

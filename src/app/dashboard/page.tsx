@@ -48,7 +48,7 @@ export default async function DashboardPage({
                         <DollarSign className="h-4 w-4 text-blue-100" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">€{stats.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div className="text-2xl font-bold">Rs {stats.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                         <p className="text-xs text-blue-100/80">
                             Sales for {formattedDate}
                         </p>
@@ -78,7 +78,7 @@ export default async function DashboardPage({
                         <TrendingUp className="h-4 w-4 text-emerald-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">€{stats.totalProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">Rs {stats.totalProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                         <p className="text-xs text-emerald-600/80 dark:text-emerald-400/80">
                             Margin: {stats.averageMargin.toFixed(1)}% ({formattedDate})
                         </p>
@@ -99,7 +99,7 @@ export default async function DashboardPage({
                         </CardHeader>
                         <CardContent>
                             <div className={`text-2xl font-bold ${portfolio.totalPartnerBalance < 0 ? 'text-red-500' : 'text-slate-900 dark:text-white'}`}>
-                                €{portfolio.totalPartnerBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                Rs {portfolio.totalPartnerBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 Total funds currently held by partners
@@ -116,7 +116,7 @@ export default async function DashboardPage({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold text-red-500">
-                                €{portfolio.totalAgentDebt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                Rs {portfolio.totalAgentDebt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 Total outstanding debt from agents
@@ -137,7 +137,7 @@ export default async function DashboardPage({
                                     {agent.name}
                                 </CardTitle>
                                 <div className={agent.balance < 500 ? "text-red-500" : "text-emerald-500"}>
-                                    €{Number(agent.balance).toLocaleString()}
+                                    Rs {Number(agent.balance).toLocaleString()}
                                 </div>
                             </CardHeader>
                             <CardContent>
@@ -176,7 +176,7 @@ export default async function DashboardPage({
                                         <p className="text-xs text-slate-500 dark:text-slate-400">{sale.pnr}</p>
                                     </div>
                                     <div className="ml-auto font-medium text-emerald-600 dark:text-emerald-400">
-                                        +€{sale.selling_price.toFixed(2)}
+                                        +Rs {sale.selling_price.toFixed(2)}
                                     </div>
                                 </div>
                             ))}

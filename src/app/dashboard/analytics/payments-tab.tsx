@@ -30,7 +30,7 @@ export function PaymentsTab({
     const searchParams = useSearchParams()
 
     const formatCurrency = (value: number) =>
-        new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value)
+        new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(value)
 
     const handleEntityTypeChange = (type: string) => {
         const params = new URLSearchParams(searchParams.toString())

@@ -159,7 +159,7 @@ export async function createBooking(formData: BookingFormData) {
                 void_date: formData.void_date || null,
 
                 payment_method: formData.payment_method || null,
-                currency: formData.currency || 'EUR',
+                currency: formData.currency || 'LKR',
                 parent_booking_id: formData.parent_booking_id || null,
                 booking_type: formData.booking_type || 'ORIGINAL',
                 status_date: statusDate
@@ -486,7 +486,7 @@ export async function updateBooking(id: string, formData: BookingFormData) {
                 }
 
                 // Step B: CHARGE New Transaction (if it becomes/stays Billable ie ISSUED or REFUNDED)
-                const effectiveCurrency = formData.currency || currentBooking.currency || 'EUR';
+                const effectiveCurrency = formData.currency || currentBooking.currency || 'LKR';
 
                 if (isBillable && effectiveCurrency !== 'LKR') {
                     const newCost = totalFare; // Use calculated total

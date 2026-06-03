@@ -12,7 +12,7 @@ import { IssuedPartner, Agent } from "@/types"
 
 export function IssuedPartnerTab({ data, filters = {}, issuedPartners = [] }: { data: IssuedPartnerPerformance[], filters?: any, issuedPartners?: IssuedPartner[] }) {
     const formatCurrency = (value: number) =>
-        new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value)
+        new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(value)
 
     const [selectedPartner, setSelectedPartner] = useState<IssuedPartnerPerformance | null>(null)
 

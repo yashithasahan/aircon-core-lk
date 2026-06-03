@@ -54,7 +54,7 @@ export function TopUpModal({ id, name, type, buttonLabel = "Top Up" }: TopUpModa
             }
 
             await topUpCredit(id, type, Number(amount), `Manual ${buttonLabel} via Dashboard`, formattedDate)
-            toast.success(`Successfully added €${amount} to ${name}`)
+            toast.success(`Successfully added Rs ${amount} to ${name}`)
             setOpen(false)
             setAmount("")
             setDate("")
@@ -83,7 +83,7 @@ export function TopUpModal({ id, name, type, buttonLabel = "Top Up" }: TopUpModa
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="amount" className="text-right">
-                            Amount (€)
+                            Amount (Rs)
                         </Label>
                         <Input
                             id="amount"

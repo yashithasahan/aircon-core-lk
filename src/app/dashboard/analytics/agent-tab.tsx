@@ -13,7 +13,7 @@ import { Agent } from "@/types"
 
 export function AgentTab({ data, filters = {}, agents = [] }: { data: AgentPerformance[], filters?: any, agents?: Agent[] }) {
     const formatCurrency = (value: number) =>
-        new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(value)
+        new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(value)
 
     const [selectedAgent, setSelectedAgent] = useState<AgentPerformance | null>(null)
 
@@ -82,7 +82,7 @@ export function AgentTab({ data, filters = {}, agents = [] }: { data: AgentPerfo
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={topByRevenue}>
                                     <XAxis dataKey="agentName" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `€${value}`} />
+                                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `Rs ${value}`} />
                                     <Tooltip formatter={(value) => formatCurrency(Number(value))} />
                                     <Legend />
                                     <Bar dataKey="totalRevenue" fill="#0088FE" name="Revenue" radius={[4, 4, 0, 0]} />

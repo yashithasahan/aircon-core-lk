@@ -115,7 +115,7 @@ const bookingFormSchema = z.object({
     void_date: z.string().optional(),
 
     payment_method: z.enum(["Easy Pay", "Credit Card"]).optional(),
-    currency: z.enum(["EUR", "LKR"]).default("EUR"),
+    currency: z.enum(["LKR", "EUR"]).default("LKR"),
     parent_booking_id: z.string().optional(),
 }).superRefine((data, ctx) => {
     // If ticket status is REFUNDED, require refund date
@@ -295,7 +295,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
         customer_refund_amount: initialData?.customer_refund_amount || 0,
         void_date: initialData?.void_date ? initialData.void_date.split('T')[0] : "",
         payment_method: initialData?.payment_method || "Easy Pay",
-        currency: initialData?.currency || "EUR",
+        currency: initialData?.currency || "LKR",
         parent_booking_id: parentBooking?.id || initialData?.parent_booking_id || "",
     }
 
@@ -1281,7 +1281,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
                         <FormField control={control} name="currency" render={({ field }) => (
                             <FormItem><FormLabel>Currency</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                                    <SelectContent><SelectItem value="EUR">EUR</SelectItem><SelectItem value="LKR">LKR</SelectItem></SelectContent></Select>
+                                    <SelectContent><SelectItem value="LKR">LKR</SelectItem><SelectItem value="EUR">EUR</SelectItem></SelectContent></Select>
                                 <FormMessage /></FormItem>
                         )} />
                         {

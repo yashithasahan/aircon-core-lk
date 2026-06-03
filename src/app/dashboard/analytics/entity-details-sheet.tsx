@@ -57,7 +57,7 @@ export function EntityDetailsSheet({
                         <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-lg">
                             <p className="text-sm font-medium text-slate-500">Current Balance</p>
                             <p className={`text-2xl font-bold ${currentBalance < 0 ? 'text-red-500' : 'text-green-500'}`}>
-                                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(currentBalance)}
+                                {new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' }).format(currentBalance)}
                             </p>
                         </div>
                         <div className="flex items-center justify-end">
