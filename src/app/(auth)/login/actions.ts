@@ -10,13 +10,22 @@ export async function login(formData: FormData) {
     const email = formData.get('email') as string
     const password = formData.get('password') as string
 
-    const { error } = await supabase.auth.signInWithPassword({
+    console.log("Attempting login for:", email);
+    console.log("Supabase URL loaded:", !!process.env.NEXT_PUBLIC_SUPABASE_URL);
+    console.log("Supabase Key loaded:", !!(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY));
+
+    const { error, data } = await supabase.auth.signInWithPassword({
         email,
         password,
     })
 
+    console.log("Auth response data:", JSON.stringify(data));
+
     if (error) {
-        console.error("Login Error:", error.message)
+        console.error("Login Error Object:", error)
+        console.error("Login Error Status:", error.status)
+        console.error("Login Error Name:", error.name)
+        console.error("Login Error Message:", error.message)
         // Pass the actual error message or a user-friendly mapping
         return redirect(`/login?error=${encodeURIComponent(error.message)}`)
     }
