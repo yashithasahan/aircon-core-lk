@@ -1,18 +1,32 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const supabase = await createClient()
 
+    // Run the exact query that is failing in getBookings
     const { data: bookings, error } = await supabase
         .from('bookings')
-        .select(`id, pnr, ticket_status, is_deleted, passengers:booking_passengers(id, first_name, ticket_status)`)
-        .order('id', { ascending: false })
+        .select(`
+            *,
+            agent:agents(name),
+            issued_partner:issued_partners(name),
+            passengers:booking_passengers(*)
+        `, { count: 'exact' })
+        .eq('is_deleted', false)
         .limit(5);
 
     if (error) {
-        return NextResponse.json({ error }, { status: 500 })
+        return NextResponse.json({ 
+            success: false, 
+            message: "Supabase Schema Error", 
+            error: error 
+        }, { status: 500 })
     }
 
-    return NextResponse.json(bookings)
+    return NextResponse.json({
+        success: true,
+        count: bookings?.length || 0,
+        data: bookings
+    })
 }

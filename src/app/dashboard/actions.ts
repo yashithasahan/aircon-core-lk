@@ -20,7 +20,7 @@ export async function getDashboardStats(dateStr?: string) {
         .select('selling_price, profit, id')
         .gte('status_date', startOfMonth.toISOString())
         .lt('status_date', endOfMonth.toISOString())
-        .neq('currency', 'LKR')
+        .eq('currency', 'LKR')
         .eq('is_deleted', false)
 
     const { count: totalTickets, error: ticketError } = await supabase
@@ -28,7 +28,7 @@ export async function getDashboardStats(dateStr?: string) {
         .select('id, booking:bookings!inner(status_date, is_deleted, currency)', { count: 'exact', head: true })
         .gte('booking.status_date', startOfMonth.toISOString())
         .lt('booking.status_date', endOfMonth.toISOString())
-        .neq('booking.currency', 'LKR')
+        .eq('booking.currency', 'LKR')
         .eq('booking.is_deleted', false)
 
     if (error) {
@@ -67,7 +67,7 @@ export async function getRecentSales(dateStr?: string) {
     const { data: recent, error } = await supabase
         .from('bookings')
         .select('*')
-        .neq('currency', 'LKR')
+        .eq('currency', 'LKR')
         .eq('is_deleted', false)
         .gte('status_date', startOfMonth.toISOString())
         .lt('status_date', endOfMonth.toISOString())
@@ -108,7 +108,7 @@ export async function getAgentCreditStats(dateStr?: string) {
         .eq('booking.ticket_status', 'ISSUED')
         .gte('booking.status_date', startOfMonth.toISOString())
         .lt('booking.status_date', endOfMonth.toISOString())
-        .neq('booking.currency', 'LKR')
+        .eq('booking.currency', 'LKR')
         .eq('booking.is_deleted', false)
 
     // Build a count map by issued_partner_id

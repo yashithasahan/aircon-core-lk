@@ -911,7 +911,7 @@ export async function getBookings(filters: BookingFilters | string = {}) {
 
     if (error) {
         console.error('Fetch error in getBookings:', error)
-        return { data: [], count: 0 }
+        return { data: [{ id: 'error-id', pnr: `ERROR: ${error.message}`, pax_name: `Details: ${error.details || ''} Hint: ${error.hint || ''}`, ticket_status: 'PENDING' }], count: 1 }
     }
 
     console.log("Search results count:", count);
