@@ -43,7 +43,8 @@ export type EntityAnalytics = {
 }
 
 export async function getAnalyticsSummary(filters: BookingFilters): Promise<AnalyticsSummary> {
-    const supabase = await createClient()
+    try {
+        const supabase = await createClient()
 
     // Base query for Bookings (Financials)
     let bookingQuery = supabase
@@ -210,10 +211,27 @@ export async function getAnalyticsSummary(filters: BookingFilters): Promise<Anal
         bookingsByIssuedPartner,
         bookingStatusDistribution
     };
+    } catch (error) {
+        console.error('Error fetching analytics summary:', error);
+        return {
+            totalRevenue: 0,
+            totalCost: 0,
+            totalTickets: 0,
+            totalBookings: 0,
+            totalProfit: 0,
+            averageMargin: 0,
+            revenueTrend: [],
+            bookingsByAirline: [],
+            bookingsByPlatform: [],
+            bookingsByIssuedPartner: [],
+            bookingStatusDistribution: []
+        };
+    }
 }
 
 export async function getAgentPerformanceReport(filters: BookingFilters): Promise<AgentPerformance[]> {
-    const supabase = await createClient()
+    try {
+        const supabase = await createClient()
 
     // 1. Fetch Agents
     const { data: agents } = await supabase
@@ -276,10 +294,15 @@ export async function getAgentPerformanceReport(filters: BookingFilters): Promis
     return Array.from(agentMap.values())
         .filter(a => a.totalBookings > 0 || a.totalDue !== 0 || (filters.agentId && filters.agentId !== 'ALL'))
         .sort((a, b) => b.totalRevenue - a.totalRevenue)
+    } catch (error) {
+        console.error('Error in getAgentPerformanceReport:', error);
+        return [];
+    }
 }
 
 export async function getIssuedPartnerPerformance(filters: BookingFilters): Promise<IssuedPartnerPerformance[]> {
-    const supabase = await createClient()
+    try {
+        const supabase = await createClient()
 
     // 1. Fetch Partners
     const { data: partners } = await supabase
@@ -333,6 +356,10 @@ export async function getIssuedPartnerPerformance(filters: BookingFilters): Prom
     return Array.from(partnerMap.values())
         .filter(p => p.totalBookings > 0 || p.currentBalance !== 0 || (filters.issuedPartnerId && filters.issuedPartnerId !== 'ALL'))
         .sort((a, b) => b.totalCost - a.totalCost)
+    } catch (error) {
+        console.error('Error in getIssuedPartnerPerformance:', error);
+        return [];
+    }
 }
 
 export async function getEntityAnalytics(
@@ -340,7 +367,8 @@ export async function getEntityAnalytics(
     type: 'AGENT' | 'ISSUED_PARTNER',
     filters: BookingFilters
 ): Promise<EntityAnalytics> {
-    const supabase = await createClient()
+    try {
+        const supabase = await createClient()
 
     let query = supabase
         .from('bookings')
@@ -399,6 +427,10 @@ export async function getEntityAnalytics(
         statusDistribution,
         monthlyTrend
     }
+    } catch (error) {
+        console.error('Error in getEntityAnalytics:', error);
+        return { airlineDistribution: [], statusDistribution: [], monthlyTrend: [] };
+    }
 }
 
 export interface PaymentReport {
@@ -409,7 +441,8 @@ export interface PaymentReport {
 }
 
 export async function getPaymentReport(filters: BookingFilters, entityType: 'AGENT' | 'ISSUED_PARTNER'): Promise<PaymentReport> {
-    const supabase = await createClient()
+    try {
+        const supabase = await createClient()
 
     let query = supabase
         .from('credit_transactions')
@@ -474,5 +507,9 @@ export async function getPaymentReport(filters: BookingFilters, entityType: 'AGE
         moneyOut,
         netFlow: moneyIn - moneyOut,
         transactions
+    }
+    } catch (error) {
+        console.error('Error in getPaymentReport:', error);
+        return { moneyIn: 0, moneyOut: 0, netFlow: 0, transactions: [] };
     }
 }

@@ -907,7 +907,7 @@ export async function getBookings(filters: BookingFilters | string = {}) {
     const to = from + effectiveLimit - 1;
     dbQuery = dbQuery.range(from, to);
 
-    const { data, error, count } = await dbQuery.order('status_date', { ascending: false })
+    const { data, error, count } = await dbQuery.order('status_date', { ascending: false }).order('created_at', { ascending: false })
 
     if (error) {
         console.error('Fetch error in getBookings:', error)
@@ -924,87 +924,56 @@ export async function getTicketReport(filters: BookingFilters | string = {}) {
     const { query, status, platform, airline, startDate, endDate, agentId, issuedPartnerId, page, limit } =
         typeof filters === 'string' ? { query: filters } as BookingFilters : filters;
 
+    try {
     const supabase = await createClient()
 
-    // Query booking_passengers joined with bookings
+    // Query bookings as primary table so we can order by status_date across pagination pages
     let dbQuery = supabase
-        .from('booking_passengers')
+        .from('bookings')
         .select(`
             *,
-            booking:bookings!inner(
-                pnr,
-                entry_date,
-                status_date,
-                ticket_issued_date,
-                refund_date,
-                void_date,
-                airline,
-                ticket_status,
-                booking_source,
-                platform,
-                booking_type,
-                parent_booking_id,
-                agent:agents(name),
-                issued_partner:issued_partners(name),
-                fare,
-                selling_price,
-                profit
-            )
+            agent:agents(name),
+            issued_partner:issued_partners(name),
+            passengers:booking_passengers(*)
         `, { count: 'exact' })
-    // .eq('booking.is_deleted', false) // Inner join handles this if we filter properly, but Supabase syntax for inner filter is tricky.
-    // Better to filter on the joined table using !inner if we want to filter by booking fields.
-    dbQuery = dbQuery.filter('booking.is_deleted', 'eq', false);
+        .eq('is_deleted', false);
 
-    // Apply Filters - mostly on the joined 'booking' table
-
-    // Note: PostgREST syntax for filtering on joined tables: 'booking.field'
+    // Apply Filters directly on the primary bookings table
     if (status && status !== 'ALL') {
-        dbQuery = dbQuery.eq('booking.ticket_status', status)
+        dbQuery = dbQuery.eq('ticket_status', status);
     }
 
     if (platform && platform !== 'ALL') {
-        dbQuery = dbQuery.eq('booking.platform', platform)
+        dbQuery = dbQuery.eq('platform', platform);
     }
 
     if (airline) {
-        dbQuery = dbQuery.ilike('booking.airline', `%${airline}%`)
+        dbQuery = dbQuery.ilike('airline', `%${airline}%`);
     }
 
     if (startDate) {
-        dbQuery = dbQuery.gte('booking.status_date', startDate)
+        dbQuery = dbQuery.gte('status_date', startDate);
     }
 
     if (endDate) {
-        dbQuery = dbQuery.lte('booking.status_date', endDate)
+        dbQuery = dbQuery.lte('status_date', endDate);
     }
 
     if (agentId && agentId !== 'ALL') {
-        dbQuery = dbQuery.eq('booking.agent_id', agentId)
+        dbQuery = dbQuery.eq('agent_id', agentId);
     }
 
     if (issuedPartnerId && issuedPartnerId !== 'ALL') {
-        dbQuery = dbQuery.eq('booking.issued_partner_id', issuedPartnerId)
+        dbQuery = dbQuery.eq('issued_partner_id', issuedPartnerId);
     }
 
-    // Text Search (Complex cross-table OR)
+    // Text Search across booking summary fields
     if (query) {
         const sanitizedQuery = query.replace(/,/g, ' ').trim();
         if (sanitizedQuery) {
-            // We need to search on both passenger fields and booking fields
-            // Simplify: Search PNR (booking), Ticket No (pax), Name (pax)
-            // PostgREST doesn't easily support OR across joined tables in one go without raw RPC or complex embedding.
-            // But we can try the embedded syntax or just filter. 
-            // Let's filter on specific columns we have access to via embedding if possible, or just strict matches.
-            // Actually, for reports, strict filtering might be okay.
-            // Let's rely on filter for now.
-            dbQuery = dbQuery.or(`ticket_number.ilike.%${sanitizedQuery}%,first_name.ilike.%${sanitizedQuery}%,surname.ilike.%${sanitizedQuery}%`)
-            // If we really need PNR search, we'd need to filter the parent. 
-            // dbQuery = dbQuery.filter('booking.pnr', 'ilike', `%${sanitizedQuery}%`) // This is AND.
+            dbQuery = dbQuery.or(`pnr.ilike.%${sanitizedQuery}%,ticket_number.ilike.%${sanitizedQuery}%,pax_name.ilike.%${sanitizedQuery}%,airline.ilike.%${sanitizedQuery}%,ticket_status.ilike.%${sanitizedQuery}%`);
         }
     }
-
-    // Filter out deleted bookings (safeguard)
-    dbQuery = dbQuery.filter('booking.is_deleted', 'eq', false);
 
     // Pagination — default to first 50 if no explicit pagination to prevent unbounded fetches
     const effectivePage = page || 1;
@@ -1013,19 +982,48 @@ export async function getTicketReport(filters: BookingFilters | string = {}) {
     const to = from + effectiveLimit - 1;
     dbQuery = dbQuery.range(from, to);
 
-    // Sort by created_at for consistent chronological ordering.
-    // UUID-based id ordering is effectively random which causes tickets to appear/disappear across pages.
-    const { data, error, count } = await dbQuery.order('created_at', { ascending: false })
+    // Sort strictly by status_date descending first, and created_at as tie-breaker so pagination order across pages matches display order
+    const { data, error, count } = await dbQuery
+        .order('status_date', { ascending: false })
+        .order('created_at', { ascending: false });
 
     if (error) {
-        console.error('Fetch error in getTicketReport:', error)
-        return { data: [], count: 0 }
+        console.error('Fetch error in getTicketReport:', error);
+        return { data: [], count: 0 };
     }
+
+    // Flatten bookings into individual passenger ticket objects
+    const rawTickets: any[] = [];
+    (data as any[]).forEach(booking => {
+        const { passengers, ...bookingData } = booking;
+        if (passengers && Array.isArray(passengers) && passengers.length > 0) {
+            passengers.forEach((pax: any) => {
+                rawTickets.push({
+                    ...pax,
+                    booking: bookingData
+                });
+            });
+        } else {
+            rawTickets.push({
+                id: `${booking.id}_pax`,
+                booking_id: booking.id,
+                ticket_number: booking.ticket_number || '-',
+                ticket_status: booking.ticket_status || 'PENDING',
+                pax_type: 'ADT',
+                title: '',
+                first_name: booking.pax_name || 'Guest',
+                surname: '',
+                cost_price: booking.fare || 0,
+                sale_price: booking.selling_price || 0,
+                booking: bookingData
+            });
+        }
+    });
 
     // Post-process to split REFUNDED tickets into [ISSUED, REFUNDED]
     const processedData: any[] = [];
 
-    (data as any[]).forEach(ticket => {
+    rawTickets.forEach(ticket => {
         if (ticket.ticket_status === 'REFUNDED' || ticket.ticket_status === 'VOID') {
             const isVoid = ticket.ticket_status === 'VOID';
 
@@ -1084,6 +1082,10 @@ export async function getTicketReport(filters: BookingFilters | string = {}) {
     });
 
     return { data: processedData, count: count || processedData.length } // Use Supabase total count for pagination
+    } catch (error) {
+        console.error('Unhandled exception in getTicketReport:', error);
+        return { data: [], count: 0 };
+    }
 }
 
 export async function deleteBooking(id: string) {

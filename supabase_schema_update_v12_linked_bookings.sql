@@ -5,3 +5,12 @@ ADD COLUMN IF NOT EXISTS parent_booking_id UUID REFERENCES public.bookings(id);
 
 -- Create index for performance
 CREATE INDEX IF NOT EXISTS bookings_parent_booking_id_idx ON public.bookings(parent_booking_id);
+
+
+
+
+
+
+
+
+psql "postgresql://postgres:S?s?@6k56PQJy*!@db.haznedsbzmilbgmllzlk.supabase.co:5432/postgres" -f aircon-core-lk.sql

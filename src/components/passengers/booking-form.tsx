@@ -64,8 +64,8 @@ const passengerSchema = z.object({
     ticket_number: z.string().optional(),
     passport_number: z.string().min(1, "Passport Number is required"),
     passport_expiry: z.string().min(1, "Passport Expiry is required"),
-    sale_price: z.coerce.number().min(0, "Sale Price must be positive"),
-    cost_price: z.coerce.number().min(0, "Cost Price must be positive"),
+    sale_price: z.coerce.number(),
+    cost_price: z.coerce.number(),
     // Optional contact info if needed for creating new profiles?
     contact_info: z.string().email("Invalid email").optional().or(z.literal("")),
     phone_number: z.string().optional(),
@@ -831,7 +831,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
                                                     <FormItem>
                                                         <FormLabel>Cost (Fare)</FormLabel>
                                                         <FormControl>
-                                                            <Input type="number" {...field} />
+                                                            <Input type="number" step="any" {...field} />
                                                         </FormControl>
                                                         <FormMessage />
                                                     </FormItem>
@@ -846,7 +846,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
                                                     <FormItem>
                                                         <FormLabel>Sell Price</FormLabel>
                                                         <FormControl>
-                                                            <Input type="number" {...field} />
+                                                            <Input type="number" step="any" {...field} />
                                                         </FormControl>
                                                         <FormMessage />
                                                     </FormItem>
@@ -877,7 +877,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
                                                         <FormItem>
                                                             <FormLabel>Reissue Cost</FormLabel>
                                                             <FormControl>
-                                                                <Input type="number" {...field} />
+                                                                <Input type="number" step="any" {...field} />
                                                             </FormControl>
                                                             {originalPax && (
                                                                 <p className="text-[10px] text-slate-500">
@@ -899,7 +899,7 @@ export function BookingForm({ passengers, agents = [], issuedPartners = [], plat
                                                         <FormItem>
                                                             <FormLabel>Reissue Price</FormLabel>
                                                             <FormControl>
-                                                                <Input type="number" {...field} />
+                                                                <Input type="number" step="any" {...field} />
                                                             </FormControl>
                                                             {originalPax && (
                                                                 <p className="text-[10px] text-slate-500">
