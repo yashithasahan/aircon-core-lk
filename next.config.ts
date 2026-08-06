@@ -42,6 +42,5 @@ export default withSentryConfig(nextConfig, {
     },
   },
   // Disable automatic middleware wrapping to prevent Vercel Edge timeout (504 MIDDLEWARE_INVOCATION_TIMEOUT)
-  automaticMiddlewareInstrument: false,
   autoInstrumentMiddleware: false,
 });
