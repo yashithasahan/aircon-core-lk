@@ -54,10 +54,13 @@ export async function updateSession(request: NextRequest) {
         }
     )
 
-    const { data: { user }, error } = await supabase.auth.getUser()
+    // Only call getUser if we are trying to access a protected route
+    if (request.nextUrl.pathname.startsWith('/dashboard')) {
+        const { data: { user }, error } = await supabase.auth.getUser()
 
-    if (request.nextUrl.pathname.startsWith('/dashboard') && !user) {
-        return NextResponse.redirect(new URL('/login', request.url))
+        if (!user) {
+            return NextResponse.redirect(new URL('/login', request.url))
+        }
     }
 
     return response

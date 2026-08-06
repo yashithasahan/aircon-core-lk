@@ -40,5 +40,8 @@ export default withSentryConfig(nextConfig, {
       // Automatically tree-shake Sentry logger statements to reduce bundle size
       removeDebugLogging: true,
     },
-  }
+  },
+  // Disable automatic middleware wrapping to prevent Vercel Edge timeout (504 MIDDLEWARE_INVOCATION_TIMEOUT)
+  automaticMiddlewareInstrument: false,
+  autoInstrumentMiddleware: false,
 });
